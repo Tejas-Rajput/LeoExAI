@@ -1,0 +1,58 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crx
+client_secret*.json
+secrets/
+
+# Python / FastAPI
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# React / WXT / Vite
+node_modules/
+.output/
+.wxt/
+dist/
+.vite/
+*.tsbuildinfo
+.eslintcache
+web-ext.config.ts
+
+# Test results
+coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.auth/
+
+# Local database and Docker
+postgres-data/
+*.sqlite3
+*.dump
+docker-compose.override.yml
+
+# Logs and temporary files
+logs/
+*.log
+tmp/
+
+# Editor and system files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
