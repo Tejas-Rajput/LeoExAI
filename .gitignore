@@ -56,3 +56,15 @@ tmp/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Database schema
+*.sql
+
+# Unused logo files
+frontend/src/assets/
+
+# Packages, backups and private notes
+*.zip
+*.tar.gz
+*.bak
+*setup-guide.md
