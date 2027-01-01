@@ -22,6 +22,17 @@ def test_quotes_are_checked_however_the_text_arrives(size):
     assert [c["number"] for c in found.citations] == [1, 2] and found.dropped == 1
 
 
+@pytest.mark.parametrize("size", [1, 2, 3, 1000])
+@pytest.mark.parametrize("end", [".", "", "\nNext"])
+def test_quote_may_end_in_a_bracket(size, end):
+    found = CitationFilter("Use: pip install httpx[http2] now")
+    text = f"Run it [[pip install httpx[http2]]]{end}"
+    pieces = [text[i : i + size] for i in range(0, len(text), size)]
+    shown = "".join(found.feed(p) for p in pieces) + found.finish()
+    assert shown == f"Run it [1](#cite-1){end}"
+    assert found.citations == [{"number": 1, "quote": "pip install httpx[http2]"}]
+
+
 def test_same_quote_keeps_its_number_and_unfinished_marker_is_dropped():
     quote = "[[was opened to the]]"
     shown, found = run(f"a {quote} b {quote} c [[was ope", 4)

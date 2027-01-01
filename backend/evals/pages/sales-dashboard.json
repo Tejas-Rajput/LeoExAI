@@ -1,0 +1,5 @@
+{
+ "url": "https://example.com/sales-dashboard",
+ "title": "Northwind Cycles: sales dashboard 2025",
+ "text": "Northwind Cycles sales dashboard\nSample data for a made-up bicycle shop. All amounts are in US dollars.\nRevenue by month, 2025\nJuly, 41,250. Revenue.\nAugust, 48,900. Revenue.\nSeptember, 36,475. Revenue.\nOctober, 44,120. Revenue.\nNovember, 52,310. Revenue.\nDecember, 67,845. Revenue.\nRevenue by store, December 2025\nStore | Revenue | Orders | Returns\nHarbour Street | 24,310 | 118 | 6\nOld Mill | 17,925 | 97 | 2\nStation Road | 12,480 | 71 | 9\nOnline | 9,360 | 64 | 11\nRiverside | 3,770 | 22 | 1\nNotes\nRiverside opened on 9 December 2025, so its month is not complete. The target for December was 65,000."
+}

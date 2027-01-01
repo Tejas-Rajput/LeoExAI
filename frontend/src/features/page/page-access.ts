@@ -36,7 +36,7 @@ async function run<Args extends unknown[], Result>(
     return results[0]?.result;
   };
   try {
-    return await inject(); // works at once after an icon click, or on a site already allowed
+    return await inject();
   } catch {
     const { protocol, hostname } = new URL(tab.url);
     const allowed = await chrome.permissions.request({
@@ -55,7 +55,7 @@ async function run<Args extends unknown[], Result>(
   }
 }
 
-/** Read the text of a tab. Call it from a click, because Chrome may need to ask permission. */
+/** Call it from a click, because Chrome may need to ask permission. */
 export async function capturePage(tab: TabInfo): Promise<ExtractedPage> {
   if (!isReadableUrl(tab.url)) {
     throw new PageError("LeoExAI can't read Chrome's own pages. Open a website and try again.");
@@ -71,7 +71,7 @@ export async function capturePage(tab: TabInfo): Promise<ExtractedPage> {
   return result;
 }
 
-/** Runs inside the page: select the quote and scroll to it. */
+/** Runs inside the page, so it can't use anything defined outside it. */
 function findInPage(quote: string): boolean {
   const find = (text: string) =>
     (window as unknown as { find: (...args: unknown[]) => boolean }).find(
@@ -85,7 +85,9 @@ function findInPage(quote: string): boolean {
     );
   window.getSelection()?.removeAllRanges();
   const words = quote.split(/\s+/);
-  const attempts = [quote, words.slice(0, 6).join(' '), words.slice(-6).join(' ')];
+  // The reader puts " | " between table cells, which the page itself does not show.
+  const [cell] = quote.split(' | ').sort((a, b) => b.length - a.length);
+  const attempts = [quote, words.slice(0, 6).join(' '), words.slice(-6).join(' '), cell];
   if (!attempts.some((text) => text && find(text))) return false;
   const node = window.getSelection()?.anchorNode;
   const element = node instanceof Element ? node : node?.parentElement;

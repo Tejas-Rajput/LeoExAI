@@ -21,7 +21,7 @@ class Base(DeclarativeBase):
     __mapper_args__ = {"eager_defaults": True}
 
     created_at: Mapped[datetime] = mapped_column(server_default=func.now(), sort_order=100)
-    # A trigger in schema.sql sets this on every change, so edits made by hand count too.
+    # A database trigger sets this on every change, so edits made by hand count too.
     updated_at: Mapped[datetime] = mapped_column(
         server_default=func.now(), server_onupdate=FetchedValue(), sort_order=101
     )

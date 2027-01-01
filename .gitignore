@@ -1,4 +1,4 @@
-# Secrets: never commit these
+# Secrets
 .env
 .env.*
 *.pem
@@ -67,3 +67,6 @@ frontend/src/assets/
 *.tar.gz
 *.bak
 *setup-guide.md
+
+# Quality check results
+backend/evals/results/

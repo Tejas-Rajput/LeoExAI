@@ -66,7 +66,7 @@ export async function getAccessToken(rejected?: string): Promise<string> {
   if (usable(tokens)) return tokens.access;
 
   return navigator.locks.request('leoex-refresh', async () => {
-    const latest = await readTokens(); // another panel may have refreshed while this one waited
+    const latest = await readTokens();
     if (!latest) throw new SignedOut();
     if (usable(latest)) return latest.access;
     const response = await post('/auth/refresh', { refresh_token: latest.refresh });

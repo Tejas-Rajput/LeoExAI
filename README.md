@@ -58,6 +58,7 @@ LeoExAI/
 │   │   ├── ai/              LangGraph workflow, prompts, AI keys, quote and chart checks
 │   │   ├── core/            Settings, security, cache, logging, errors
 │   │   └── db/              Database connection
+│   ├── evals/               Questions that check answer quality on real pages
 │   └── tests/
 ├── frontend/                Chrome extension
 │   ├── src/

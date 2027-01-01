@@ -32,7 +32,6 @@ def chart_blocks(text: str) -> list[str]:
 
 
 def strip_text_drawings(text: str) -> str:
-    """Remove charts made of block characters. Left in the history, they get copied."""
     return re.sub(r"\n{3,}", "\n\n", _TEXT_DRAWING.sub("", text)).strip()
 
 
@@ -67,13 +66,11 @@ class Chart(BaseModel):
                 raise ValueError("each series needs one value for each label")
         values = [value for series in self.series for value in series.values if value is not None]
         if self.type == "pie" and (len(self.series) > 1 or min(values) < 0 or not any(values)):
-            # These can't be parts of one whole, but they can still be compared.
             self.type = "bar"
         return self
 
 
 def _readings(digits: str) -> set[Decimal]:
-    """The ways a number can be read, because 1,234 can be a thousand or a decimal comma."""
     groups = re.split(r"[^\d]", digits)
     marks = re.findall(r"[^\d]", digits)
     texts = set() if marks else {digits}
@@ -84,7 +81,6 @@ def _readings(digits: str) -> set[Decimal]:
         if marks[-1] in ".,":
             texts.add("".join(groups[:-1]) + "." + groups[-1])
         if not thousands and set(marks) == {","}:
-            # Values written side by side, as in "10,20,30".
             texts.update(groups)
         if " " in marks:
             texts.update(part.replace(",", "") for part in digits.split(" "))
@@ -100,7 +96,6 @@ def _readings(digits: str) -> set[Decimal]:
 def page_numbers(text: str) -> set[Decimal]:
     numbers: set[Decimal] = set()
     for match in _NUMBER.finditer(text):
-        # A long match is a row of numbers with only spaces between them.
         row = match["digits"].split(" ") if len(match["digits"]) > 40 else [match["digits"]]
         found = set().union(*(_readings(digits) for digits in row if len(digits) <= 40))
         if match["scale"]:
@@ -122,9 +117,6 @@ def _json_number(value: Decimal | None) -> int | float | None:
 
 
 class ChartFilter:
-    """Keeps a chart only when every number in it is on the page. A chart is held back until it
-    is complete, so the panel never gets half of one."""
-
     def __init__(self, page_text: str) -> None:
         self._page = page_text
         self._numbers: set[Decimal] | None = None
@@ -150,7 +142,6 @@ class ChartFilter:
             end = self._buffer.find(FENCE)
             if end < 0:
                 if len(self._buffer) > MAX_CHART:
-                    # Too long to be a chart: forget the text, but keep looking for its end.
                     self._buffer = "x" * MAX_CHART + self._buffer[-2:]
                 break
             out.append(self._draw(self._buffer[:end]))

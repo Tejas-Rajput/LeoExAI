@@ -60,7 +60,6 @@ export function useChat(tab: TabInfo | null) {
     [leave],
   );
 
-  /** Returns false when nothing was sent, so the question can go back into the box. */
   const ask = async (action: AskRequest['action'], text = ''): Promise<boolean> => {
     if (running.current) return false;
     const run = { abort: new AbortController(), chatId: chat?.id ?? null };

@@ -32,7 +32,6 @@ export function valuesOf(chart: ChartData): number[] {
   return chart.series.flatMap((series) => series.values).filter((value) => value !== null);
 }
 
-/** Round values for the lines behind a chart, about four of them, that enclose every value. */
 export function ticksFor(values: number[]): number[] {
   const low = Math.min(...values);
   const high = Math.max(...values);
@@ -49,7 +48,6 @@ export function ticksFor(values: number[]): number[] {
 
 const MAX_SLICES = 8;
 
-/** The parts of a pie, largest first. The smallest ones are joined when there are too many. */
 export function slicesOf(chart: ChartData): { label: string; value: number; share: number }[] {
   const parts = chart.labels
     .map((label, index) => ({ label, value: chart.series[0]!.values[index] ?? 0 }))

@@ -29,6 +29,21 @@ test('reads open shadow roots and their slots', () => {
   expect(read().text).toBe('inside\nslotted');
 });
 
+test('reads what is inside a wrapper that has no box of its own', () => {
+  document.body.innerHTML = `<div style="display:contents"><p>main text</p><p hidden>secret</p></div>
+    <div style="display:none"><div style="display:contents">hidden</div></div>`;
+  // Chrome's answer for such an element, which the test browser does not copy.
+  const original = Element.prototype.checkVisibility;
+  Element.prototype.checkVisibility = function () {
+    return !['none', 'contents'].includes(getComputedStyle(this).display);
+  };
+  try {
+    expect(read().text).toBe('main text');
+  } finally {
+    Element.prototype.checkVisibility = original;
+  }
+});
+
 test('uses the article when it is most of the page', () => {
   const paragraph = `<p>${'This sentence is part of a real article, and it is long. '.repeat(10)}</p>`;
   document.body.innerHTML = `<nav><a>Menu item</a></nav><article>${paragraph.repeat(6)}

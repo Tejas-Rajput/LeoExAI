@@ -22,8 +22,6 @@ class CitationFilter:
         self.dropped = 0
 
     def feed(self, text: str) -> str:
-        """Return the text that is safe to show now. Incomplete markers are held back, with
-        the spaces before them, so a dropped quote leaves no gap."""
         self._buffer += text
         out: list[str] = []
         while True:
@@ -47,15 +45,26 @@ class CitationFilter:
                     continue
                 self._buffer = gap + marker
                 break
+            if marker.count("[", len(OPEN), end) > marker.count("]", len(OPEN), end):
+                # The quote itself ends in a bracket, as in [[pip install httpx[http2]]].
+                if end + len(CLOSE) == len(marker):
+                    self._buffer = gap + marker
+                    break
+                if marker[end + len(CLOSE)] == "]":
+                    end += 1
             self._buffer = marker[end + len(CLOSE) :]
             link = self._cite(marker[len(OPEN) : end])
             out.append(gap + link if link else "")
         return "".join(out)
 
     def finish(self) -> str:
-        rest = "" if OPEN in self._buffer else self._buffer
-        self._buffer = ""
-        return rest
+        rest, self._buffer = self._buffer, ""
+        start = rest.find(OPEN)
+        if start < 0:
+            return rest
+        end = rest.find(CLOSE, start + len(OPEN))
+        link = self._cite(rest[start + len(OPEN) : end]) if end > 0 else ""
+        return rest[:start] + link if link else ""
 
     def _cite(self, quote: str) -> str:
         quote = quote.strip().strip("\"'\u201c\u201d\u2018\u2019").strip()

@@ -27,7 +27,7 @@ MIN_PROMPT_TOKENS = 3_000
 HISTORY_TOKENS = 12_000
 RECENT_MESSAGES = 6
 CONDENSE_INPUT_TOKENS = 20_000
-OVERHEAD_TOKENS = 200
+OVERHEAD_TOKENS = 500
 
 LONG_PAGE = "This page is long, so this answer uses only the parts that fit best."
 REUSED = (
@@ -115,12 +115,11 @@ async def load(state: State, runtime: Ctx) -> State:
             await MessageRepository(db).of_chat(chat.id, after_id=chat.summary_upto)
         )
     if not ctx.history and not ctx.summary:
-        # Everything that shapes the answer is in the key, so any change means a new answer.
         models = [(key.provider.name, key.provider.model) for key in ctx.router.keys]
         ctx.cache_key = fingerprint(
-            prompts.RULES, prompts.CHART_REMINDER, prompts.DIGEST_RULES, models,
-            ctx.user.max_answer_tokens, ctx.kind, ctx.request, ctx.page.url, ctx.page.title,
-            ctx.page.text,
+            prompts.RULES, prompts.PAGE_REMINDER, prompts.SOURCE_REMINDER,
+            prompts.CHART_REMINDER, prompts.DIGEST_RULES, models, ctx.user.max_answer_tokens,
+            ctx.kind, ctx.request, ctx.page.url, ctx.page.title, ctx.page.text,
         )  # fmt: skip
         if ctx.may_reuse:
             ctx.reused = await ctx.cache.get_answer(ctx.user.id, ctx.cache_key)
@@ -289,7 +288,7 @@ async def answer(state: State, runtime: Ctx) -> State:
             write({"type": "delta", "text": text})
 
     sent: list[dict] = []
-    reminder = prompts.CHART_REMINDER if prompts.mentions_chart(ctx.request) else ""
+    reminder = prompts.reminders(ctx.request, ctx.page.text)
     call = ctx.new_call("answer")
     async for text in ctx.router.stream(question_prompt(ctx, reminder), call):
         show(ctx.citations.feed(ctx.charts.feed(text)))
@@ -314,7 +313,6 @@ def question_prompt(ctx: TurnContext, extra: str) -> Prompt:
 
 
 async def redraw(ctx: TurnContext, show: Callable[[str], None]) -> None:
-    """Ask once more, for the chart alone, when the answer to a chart request has none."""
     charts = ChartFilter(ctx.page.text)
     prompt = question_prompt(ctx, f"{prompts.CHART_REMINDER}\n\n{prompts.CHART_ONLY}")
     try:

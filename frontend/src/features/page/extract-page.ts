@@ -65,10 +65,12 @@ const INLINE = new Set([
 
 /** Text the user can't see is left out. It is noise, and a way to hide instructions for the AI. */
 function isVisible(element: Element, checkOpacity = true): boolean {
+  const style = element.ownerDocument.defaultView?.getComputedStyle(element);
+  // Such an element has no box of its own, so it never counts as visible, but its content can be.
+  if (style?.display === 'contents') return true;
   if (typeof element.checkVisibility === 'function') {
     return element.checkVisibility({ opacityProperty: checkOpacity, visibilityProperty: true });
   }
-  const style = element.ownerDocument.defaultView?.getComputedStyle(element);
   return !style || (style.display !== 'none' && style.visibility !== 'hidden');
 }
 
@@ -113,8 +115,7 @@ function readText(root: Node, visible: VisibleCheck): string {
       out += '\n';
       return;
     }
-    // A slot has no box of its own, so it never counts as visible.
-    if (tag !== 'SLOT' && !visible(element)) return;
+    if (!visible(element)) return;
 
     if (tag === 'SVG') {
       const chart = readChart(element, visible);

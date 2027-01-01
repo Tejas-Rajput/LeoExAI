@@ -4,6 +4,7 @@ import uuid
 import pytest
 from sqlalchemy import func, select, text, update
 
+from app.ai.prompts import reminders
 from app.ai.workflow import Page
 from app.core.config import get_settings
 from app.db.session import SessionLocal
@@ -63,7 +64,8 @@ async def test_history_is_sent_without_citation_links(owner):
     assert [c["role"] for c in contents] == ["user", "model", "user"]
     assert "First?" in contents[0]["parts"][0]["text"]
     assert "#cite" not in contents[1]["parts"][0]["text"]
-    assert contents[2]["parts"][0]["text"] == "Second?"
+    question, reminder = contents[2]["parts"][0]["text"].split("\n\n", 1)
+    assert (question, reminder) == ("Second?", reminders("Second?", PAGE["text"]))
 
 
 async def test_page_cannot_close_its_own_block(owner):
